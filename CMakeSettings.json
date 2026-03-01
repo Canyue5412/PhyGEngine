@@ -23,7 +23,13 @@
       "ctestCommandArgs": "",
       "inheritEnvironments": [ "linux_x64" ],
       "wslPath": "${defaultWSLPath}",
-      "variables": []
+      "variables": [
+        {
+          "name": "CMAKE_MAKE_PROGRAM",
+          "value": "/usr/bin/ninja",
+          "type": "FILEPATH"
+        }
+      ]
     }
   ]
 }
