@@ -30,9 +30,6 @@ foreach(SHADER_SOURCE ${SHADER_SOURCES})
     get_filename_component(SHADER_NAME ${SHADER_SOURCE} NAME)
     set(SHADER_OUTPUT "${SHADER_OUTPUT_DIR}/${SHADER_NAME}.spv")
     
-    # 检测着色器类型（用于消息显示）
-    get_filename_component(SHADER_EXT ${SHADER_SOURCE} EXT)
-    
     # 添加编译命令
     add_custom_command(
         OUTPUT ${SHADER_OUTPUT}
@@ -43,7 +40,7 @@ foreach(SHADER_SOURCE ${SHADER_SOURCES})
                 # -g                        # 调试信息
                 # --target-env=vulkan1.2
         DEPENDS ${SHADER_SOURCE}
-        COMMENT "Building SPIR-V: ${SHADER_NAME}${SHADER_EXT} -> ${SHADER_NAME}.spv"
+        COMMENT "Building SPIR-V: ${SHADER_NAME} -> ${SHADER_NAME}.spv"
         VERBATIM
     )
     
@@ -60,4 +57,5 @@ add_custom_target(CompileShaders ALL DEPENDS ${SHADER_BINARIES})
 set(SHADER_BINARIES ${SHADER_BINARIES} PARENT_SCOPE)
 set(SHADER_OUTPUT_DIR ${SHADER_OUTPUT_DIR} PARENT_SCOPE)
 
-message(STATUS "Found ${SHADER_SOURCES} shader(s) in ${CMAKE_CURRENT_SOURCE_DIR}")
+list(LENGTH SHADER_SOURCES SHADER_COUNT)
+message(STATUS "Found ${SHADER_COUNT} shader(s) in ${CMAKE_CURRENT_SOURCE_DIR}")

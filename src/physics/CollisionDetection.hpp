@@ -21,11 +21,6 @@ namespace phy {
 
 		// 球体 vs 平面
         static bool SphereVsPlane(
-            const SphereCollider& sphere, const Transform& transSphere,
-			const RigidBody& planeBody, const Transform& transPlane,
-            Contact& outContact
-		);
-        static bool SphereVsPlane(
             RigidBody* sphereBody, const SphereCollider& sphere,
             RigidBody* planeBody, const PlaneCollider& plane,
             Contact& outContact);

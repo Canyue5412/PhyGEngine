@@ -29,7 +29,9 @@ namespace phy::render {
     }
 
     void VulkanContext::shutdown() {
-        device_->waitIdle();
+        if (device_) {
+            device_->waitIdle();
+        }
         // Unique handles auto-destroy
     }
 

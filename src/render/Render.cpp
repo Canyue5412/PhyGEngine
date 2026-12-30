@@ -1,5 +1,7 @@
 #include "Render.hpp"
+#include <filesystem>
 #include <iostream>
+#include <string>
 
 namespace phy::render
 {
@@ -28,6 +30,12 @@ namespace phy::render
 		PipelineConfig config{};
 		config.vertShaderPath = "shaders/simple.vert.spv";
 		config.fragShaderPath = "shaders/simple.frag.spv";
+#ifdef SHADER_DIR
+		if (!std::filesystem::exists(config.vertShaderPath))
+			config.vertShaderPath = std::string(SHADER_DIR) + "/simple.vert.spv";
+		if (!std::filesystem::exists(config.fragShaderPath))
+			config.fragShaderPath = std::string(SHADER_DIR) + "/simple.frag.spv";
+#endif
 
 		// 顶点布局：位置(3) + 颜色(3) + 法线(3)
 		config.vertexBinding = vk::VertexInputBindingDescription(0, sizeof(Vertex), vk::VertexInputRate::eVertex);
@@ -64,10 +72,15 @@ namespace phy::render
 		return true;
 	}
 	void Renderer::Shutdown() {
+		context_.shutdown();
+		sphereVertexBuffer_.Shutdown();
+		sphereIndexBuffer_.Shutdown();
+		planeVertexBuffer_.Shutdown();
+		planeIndexBuffer_.Shutdown();
 		vertexBuffer_.Shutdown();
 		indexBuffer_.Shutdown();
 		pipeline_.Shutdown();
-		context_.shutdown();
+		descriptors_.Shutdown();
 	}
 	void Renderer::BeginFrame()
 	{
@@ -85,13 +98,11 @@ namespace phy::render
 		// 更新MVP矩阵
 		UpdateMVP(index, body);
 		descriptors_.Bind(cmd, pipeline_.GetLayout(), index);
-		std::cout << "  Descriptors bound for index " << index << std::endl;
 
 		//根据形状选择对应的网格和缓冲
 		const Mesh* mesh = nullptr;
 		VulkanBuffer* vertexBuffer = nullptr;
 		VulkanBuffer* indexBuffer = nullptr;
-		uint32_t indexCount = 0;
 
 		switch(body.shapeType) {
 			case ShapeType::Sphere:
@@ -122,16 +133,13 @@ namespace phy::render
 
 		// 绘制
 		if (indexBuffer->GetBuffer()) {
-			//std::cout << "  Drawing indexed: " << mesh->GetIndices().size() << " indices" << std::endl;
 			cmd.bindIndexBuffer(indexBuffer->GetBuffer(), 0, vk::IndexType::eUint32);
 			cmd.drawIndexed(static_cast<uint32_t>(mesh->GetIndices().size()), 1, 0, 0, 0);
 		}
 		else {
-			//std::cout << "  Drawing direct: " << mesh->GetVertices().size() << " vertices" << std::endl;
 			cmd.draw(static_cast<uint32_t>(mesh->GetVertices().size()), 1, 0, 0);
 		}
 
-		std::cout << "  Draw command recorded" << std::endl;
 	}
 	void Renderer::RenderBodies(const std::vector<RigidBody*>& bodies)
 	{
@@ -247,11 +255,6 @@ namespace phy::render
 		Real aspect = static_cast<Real>(context_.getSwapchainExtent().width) / static_cast<Real>(context_.getSwapchainExtent().height);
 		ubo.proj = perspectiveVulkan(fov_ * (3.14159265f / 180.0f), aspect, near_, far_);
 		ubo.proj(1, 1) *= -1; // Vulkan NDC Y轴反转
-
-		// 打印矩阵（调试用）
-		std::cout << "  MVP for body at " << body.transform.position.transpose() << std::endl;
-		std::cout << "    Model(3,3)=" << ubo.model(3, 3) << " translation=" << ubo.model.block<3, 1>(0, 3).transpose() << std::endl;
-		std::cout << "    View translation=" << ubo.view.block<3, 1>(0, 3).transpose() << std::endl;
 
 		descriptors_.UpdateUniformBuffer(index, ubo);
 	}

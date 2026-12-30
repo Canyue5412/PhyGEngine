@@ -4,7 +4,6 @@
 #include "Integrator.hpp"
 #include "CollisionDetection.hpp"
 #include "Contact.hpp"
-#include "Collider.hpp"
 #include <vector>
 
 namespace phy {

@@ -19,9 +19,9 @@ namespace phy::render {
         void UpdateUniformBuffer(uint32_t index, const UniformBufferObject& ubo);
         void Bind(vk::CommandBuffer cmd, vk::PipelineLayout layout, uint32_t index);
 
-        vk::UniqueDescriptorSetLayout GetSetLayout() const 
+        vk::DescriptorSetLayout GetSetLayout() const
         {
-			return vk::UniqueDescriptorSetLayout(setLayout_.get());
+			return setLayout_.get();
         }
         vk::DescriptorSetLayout GetSetLayoutRaw() const
         {

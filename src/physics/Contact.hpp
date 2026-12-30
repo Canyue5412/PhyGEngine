@@ -16,12 +16,13 @@ namespace phy {
         Real penetration = 0;  // 穿透深度（>0表示重叠）
 
         // 求解用数据（缓存）
-        Vec3 rA, rB;        // 接触点相对中心向量
+        Vec3 rA = Vec3::Zero(), rB = Vec3::Zero();        // 接触点相对中心向量
         Real massNormal = 0;    // 有效质量（法线方向）
 
         void SwapBodies() {
             std::swap(bodyA, bodyB);
             std::swap(pointA, pointB);
+            std::swap(rA, rB);
             normal = -normal;
         }
     };

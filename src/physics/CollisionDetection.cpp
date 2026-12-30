@@ -22,7 +22,7 @@ namespace phy {
 
         Real dist = std::sqrt(distSq);
 
-        outContact.normal = (dist > 0) ? (diff / dist) : Vec3(0, 1, 0);
+        outContact.normal = (dist > Real(1e-6)) ? (diff / dist) : Vec3(0, 1, 0);
         outContact.penetration = radiusSum - dist;
         outContact.pointA = centerA + outContact.normal * a.radius;
         outContact.pointB = centerB - outContact.normal * b.radius;
@@ -32,26 +32,11 @@ namespace phy {
 
     bool CollisionDetection::SphereVsSphere(RigidBody* bodyA, const SphereCollider& sphereA, RigidBody* bodyB, const SphereCollider& sphereB, Contact& outContact)
     {
-        Vec3 centerA = bodyA->transform.ToWorld(sphereA.localTransform.position);
-        Vec3 centerB = bodyB->transform.ToWorld(sphereB.localTransform.position);
-
-        Vec3 diff = centerB - centerA;
-        Real distSq = diff.squaredNorm();
-        Real radiusSum = sphereA.radius + sphereB.radius;
-
-        if (distSq >= radiusSum * radiusSum) {
-            return false;  // 无碰撞
-        }
-
-        Real dist = std::sqrt(distSq);
+        if (!SphereVsSphere(sphereA, bodyA->transform, sphereB, bodyB->transform, outContact))
+            return false;
 
         outContact.bodyA = bodyA;
         outContact.bodyB = bodyB;
-        outContact.normal = (dist > 0) ? (diff / dist) : Vec3(0, 1, 0);
-        outContact.penetration = radiusSum - dist;
-        outContact.pointA = centerA + outContact.normal * sphereA.radius;
-        outContact.pointB = centerB - outContact.normal * sphereB.radius;
-
         return true;
     }
 
@@ -73,14 +58,13 @@ namespace phy {
         outContact.bodyA = sphereBody;
         outContact.bodyB = planeBody;
 
-        // 法线：从球指向平面外（即平面法线方向）
-        outContact.normal = plane.normal;
+        outContact.normal = -plane.normal;
 
         // 穿透深度
         outContact.penetration = radius - distance;
 
         // 接触点：球表面上离平面最近的点
-        outContact.pointA = sphereCenter - plane.normal * distance;
+        outContact.pointA = sphereCenter - plane.normal * radius;
 
         // 平面上对应的点
         outContact.pointB = sphereCenter - plane.normal * distance;
@@ -158,9 +142,6 @@ namespace phy {
                     SphereCollider sphere = GetSphereCollider(*bodyB);
                     PlaneCollider plane = GetPlaneCollider(*bodyA);
                     hasCollision = SphereVsPlane(bodyB, sphere, bodyA, plane, contact);
-                    if (hasCollision) {
-                        contact.SwapBodies();  // 确保球是 bodyA
-                    }
                 }
                 // Plane vs Plane (忽略)
                 else if (typeA == ShapeType::Plane && typeB == ShapeType::Plane) {
@@ -176,7 +157,6 @@ namespace phy {
 
     SphereCollider CollisionDetection::GetSphereCollider(const RigidBody& body)
     {
-        // 从 halfExtents.x 获取半径，或添加 radius 字段到 RigidBody
         SphereCollider sphere;
         sphere.radius = body.radius;
         sphere.localTransform.position = Vec3::Zero();
@@ -186,7 +166,8 @@ namespace phy {
     PlaneCollider CollisionDetection::GetPlaneCollider(const RigidBody& body)
     {
         PlaneCollider plane;
-        plane.normal = body.planeNormal.normalized();
+        const Real len = body.planeNormal.norm();
+        plane.normal = (len > Real(1e-6)) ? (body.planeNormal / len) : Vec3(0, 1, 0);
         plane.distance = -plane.normal.dot(body.transform.position);
         return plane;
     }

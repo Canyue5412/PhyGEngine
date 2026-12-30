@@ -1,4 +1,0 @@
-# Hashes of file build rules.
-92f4c350c44d746fbe608095fad77a6f shaders/CMakeFiles/CompileShaders
-5e6d04cc377e48ada78b89e66797d8b0 shaders/simple.frag.spv
-2ea2aee38ce13dbf2682b4666c73ce5e shaders/simple.vert.spv

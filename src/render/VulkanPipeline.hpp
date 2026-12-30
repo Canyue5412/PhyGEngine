@@ -11,7 +11,7 @@ namespace phy::render {
         vk::VertexInputBindingDescription vertexBinding;
         std::vector<vk::VertexInputAttributeDescription> vertexAttributes;
         vk::PrimitiveTopology topology = vk::PrimitiveTopology::eTriangleList;
-        bool enableDepthTest = true;
+        bool enableDepthTest = false;
     };
 
     class VulkanPipeline {

@@ -1,6 +1,8 @@
-#define _USE_MATH_DEFINES
 #include "Mesh.hpp"
 #include <cmath>
+#if __has_include(<numbers>)
+#include <numbers>
+#endif
 
 namespace phy::render {
 
@@ -59,15 +61,20 @@ namespace phy::render {
     void Mesh::GenerateSphere(float radius, uint32_t stacks, uint32_t slices,const Vec3& color) {
 		Clear();
 
+#ifdef __cpp_lib_math_constants
+        constexpr float pi = std::numbers::pi_v<float>;
+#else
+        constexpr float pi = 3.14159265358979323846f;
+#endif
         // 顶点生成
         for (uint32_t i = 0; i <= stacks; ++i) {
-            float phi = M_PI * i / stacks;
+            float phi = pi * i / stacks;
             for (uint32_t j = 0; j <= slices; ++j) {
-                float theta = 2 * M_PI * j / slices;
+                float theta = 2 * pi * j / slices;
 
-                float x = radius * sin(phi) * cos(theta);
-                float y = radius * cos(phi);
-                float z = radius * sin(phi) * sin(theta);
+                float x = radius * std::sin(phi) * std::cos(theta);
+                float y = radius * std::cos(phi);
+                float z = radius * std::sin(phi) * std::sin(theta);
 
                 Vec3 pos(x, y, z);
                 Vec3 normal = pos.normalized();
